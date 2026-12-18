@@ -1,0 +1,1934 @@
+//README.md\\
+
+<p align="center">
+  <img src="galeria/blaster.svg" width="128">
+</p>
+
+<h1 align="center">Blaster</h1>
+<p align="center"><b>O gerenciador de combos de controle de videogame para Linux</b></p>
+
+![Print do Blaster](galeria/screenshot.png)
+
+## Índice
+
+- [O que é o Blaster?](#o-que-é-o-blaster)
+- [Requisitos](#requisitos)
+- [Como instalar](#como-instalar)
+- [Como atualizar](#como-atualizar)
+- [Como desinstalar](#como-desinstalar)
+- [Como usar o Blaster](#como-usar-o-blaster)
+- [Comandos da Lista da Comunidade e suas dependências](#comandos-da-lista-da-comunidade-e-suas-dependências)
+- [Perguntas frequentes e esclarecimentos](#perguntas-frequentes-e-esclarecimentos)
+- [Solução de problemas](#solução-de-problemas)
+- [Segurança e privacidade](#segurança-e-privacidade)
+- [Como contribuir](#como-contribuir)
+- [Licença e uso livre](#licença-e-uso-livre)
+
+---
+
+## O que é o Blaster?
+
+O Blaster é um gerenciador de atalhos que utiliza diretamente combos de controles de videogame. O principal motivador da criação do Blaster foi a falta de programas simples para a criação de atalhos que utilizam meramente botões do gamepad. A maioria das soluções existentes apenas traduz botões do gamepad para teclado, o que pode conflitar com jogos de PC. Outras soluções podem ser desnecessariamente complexas para algo simples, tipo fechar seus jogos com um combo.
+
+O Blaster vem para simplificar esse tipo de trabalho com uma interface intuitiva e amigável, onde você pode simplesmente abrir o programa e já sair criando seus combos.
+
+Ele é composto por duas partes:
+
+- **A interface (Blaster):** onde você cria e edita seus atalhos.
+- **O daemon (o "motor"):** um processo que roda em segundo plano, escuta o controle e executa os comandos. **Ele funciona mesmo com a interface fechada.**
+
+## Requisitos
+
+- Linux com ambiente gráfico, X11 ou Wayland.
+- Um controle que o Linux reconheça como gamepad (USB, Bluetooth ou receptor 2.4 GHz).
+- Acesso de administrador (`sudo`) para instalar.
+- `git`, caso você prefira instalar pelo terminal (opcional, existe a alternativa do ZIP).
+
+**Distros com instalação automática de dependências:**
+
+| Família | Exemplos | Gerenciador |
+|---|---|---|
+| Debian | Debian, Ubuntu, Linux Mint | `apt` |
+| Fedora | Fedora, RHEL e derivadas | `dnf` |
+| Arch | Arch, Manjaro | `pacman` |
+
+Em outras distros, o instalador avisa que não reconheceu o sistema e segue copiando os arquivos, então você precisa instalar as dependências manualmente: `python3`, `PyQt6`, `python-evdev`, `libnotify` (fornece o `notify-send`) e `xdg-utils`. Opcionais: `playerctl` e o suporte a Wayland do Qt6 (`qt6-wayland`).
+
+## Como instalar
+
+Para instalar o Blaster é simples. Abra um terminal e cole este código:
+
+```
+git clone https://github.com/MrDeltaMan/Blaster
+cd Blaster
+./install.sh
+```
+
+Alternativamente, você também pode ir no topo deste repositório, clicar em **Code** e depois **Download ZIP**. Na sua pasta de downloads, você terá o repositório zipado: basta extrair no seu lugar de preferência e abrir a pasta que vier.
+
+Dentro dela, através do seu gerenciador de arquivos, clique com o botão direito em um espaço vazio e escolha "Abrir no terminal" ou equivalente.
+
+E então rode o comando:
+
+```
+./install.sh
+```
+
+> Se aparecer "Permissão negada", rode `bash install.sh` (ou `chmod +x install.sh` e tente de novo).
+
+Em ambos os casos, você será instruído a digitar sua senha, a mesma que você utiliza para entrar no computador. Isso ocorre porque o instalador tem que adicionar arquivos em pastas do sistema. Enquanto você digita a senha, nada aparece na tela; isso é normal, basta digitar e apertar Enter.
+
+O instalador pega tudo que o Blaster precisa para funcionar e copia os arquivos para os lugares certos. Se o seu usuário ainda não puder ler o controle, ele vai perguntar se pode adicioná-lo ao grupo `input`. Digite "S" e pressione Enter (apertar só Enter também vale como "sim"). Sem isso, o Blaster pode não enxergar seu controle. Veja mais detalhes em [Segurança e privacidade](#segurança-e-privacidade).
+
+Após a instalação, digite "Blaster" no seu menu de aplicativos e abra o programa uma primeira vez. Isso é necessário para registrar o motor do Blaster (o daemon) na inicialização do sistema. Ao abrir pela primeira vez, ele vai te avisar que o daemon foi adicionado à inicialização e que agora é preciso reiniciar o computador para funcionar. Faça exatamente isso: reinicie seu computador. (Esse mesmo reinício também ativa a permissão do grupo `input`, então basta reiniciar uma vez.)
+
+Após isso, o Blaster estará funcionando perfeitamente. Lembre-se de que, depois de ligar o computador, o daemon pode levar alguns segundos (cerca de 15) para ficar pronto.
+
+### Opções do instalador
+
+| Comando | O que faz |
+|---|---|
+| `./install.sh` | Instala (ou atualiza) o Blaster |
+| `./install.sh --yes` ou `-y` | Instala sem fazer perguntas (assume "sim") |
+| `./install.sh --uninstall` | Remove o Blaster (mantém seus atalhos) |
+| `./install.sh --help` | Mostra um resumo de uso |
+
+## Como atualizar
+
+Atualizar é só rodar o instalador de novo com os arquivos novos: ele sobrescreve o programa e **mantém todos os seus atalhos e configurações** (que ficam em `~/.config/blaster`).
+
+**Se você instalou com `git clone`:**
+
+```
+cd Blaster
+git pull
+./install.sh
+```
+
+Se não houver novidades, o `git pull` avisa que já está atualizado.
+
+**Se você instalou pelo ZIP:**
+
+1. Baixe o ZIP novamente em **Code → Download ZIP**.
+2. Extraia, abra um terminal dentro da pasta nova e rode `./install.sh`.
+3. Depois, se quiser, apague a pasta antiga.
+
+**Depois de atualizar, reinicie o daemon.** O instalador troca os arquivos, mas o daemon que já estava rodando continua com o código antigo na memória. Você tem duas opções:
+
+- **Mais simples:** reinicie o computador (ou saia da sessão e entre de novo).
+- **Sem reiniciar:** rode os comandos abaixo e feche e abra o Blaster para carregar a interface nova:
+
+```
+pkill -f /opt/Blaster/daemon.py
+nohup python3 /opt/Blaster/daemon.py >/dev/null 2>&1 &
+```
+
+Quer uma instalação totalmente limpa? Rode `./install.sh --uninstall` e depois `./install.sh`. Seus atalhos continuam guardados.
+
+> Se você editou arquivos dentro de `/opt/Blaster` na mão, eles serão sobrescritos na atualização.
+
+## Como desinstalar
+
+Abra um terminal na mesma pasta do instalador e digite o comando:
+
+```
+./install.sh --uninstall
+```
+
+Isso encerra o Blaster e o daemon, e remove os arquivos do programa, o comando `blaster`, a entrada no menu e a inicialização automática do daemon.
+
+Seus atalhos estarão todos salvos caso queira reinstalar o Blaster posteriormente (ficam em `~/.config/blaster`).
+
+Se quiser apagar **tudo**, inclusive seus atalhos e logs:
+
+```
+rm -rf ~/.config/blaster
+```
+
+O desinstalador não remove seu usuário do grupo `input`. Se quiser desfazer isso também:
+
+```
+sudo gpasswd -d $USER input
+```
+
+## Como usar o Blaster
+
+Não é difícil usar o Blaster, ele foi desenhado para ser intuitivo e simples, mas caso fique alguma dúvida, esse é o manual oficial:
+
+O Blaster tem 3 abas:
+
+- **Gerenciador:** é onde o programa abre, e é nela que você monta os combos.
+- **Lista da Comunidade:** uma lista com comandos prontos, que podem ser ampliados pela própria comunidade.
+- **Debug:** permite ver o que o Blaster está fazendo, o status do daemon e os erros, para verificar se algo está fora do lugar.
+
+### Conectando o controle
+
+No topo da tela você verá uma barra escrita "Selecione um dispositivo...", ao lado de um botão "Atualizar lista" e do status do Blaster, que muito provavelmente estará como "Nenhum controle selecionado". Essa é a conexão do controle.
+
+Clique na barra para abrir as opções de controles conectados. Caso seu controle não apareça, tente "Atualizar lista" e abra de novo.
+
+Quando o controle aparecer, isto é, confirmando que você conectou o controle ao seu computador, clique no nome dele. Se tudo der certo, o status mudará de vermelho para verde e dirá qual controle está "escutando".
+
+> **Dica:** se o mesmo controle aparecer duas vezes, prefira a opção marcada com ✨ e `[by-id]`. Ela é um endereço estável, que continua valendo mesmo depois de reiniciar o PC ou reconectar o controle. A opção com 🎮 usa um número (`/dev/input/eventX`) que pode mudar.
+
+Sua escolha fica salva: nas próximas vezes o Blaster já abre com o controle selecionado e o daemon sabe qual controle escutar.
+
+### Criando atalhos
+
+Embaixo da tela você terá boa parte do espaço dividida em duas colunas:
+
+- **Atalhos mapeados:** lista todos os atalhos salvos, com nome, cooldown e combo. Há uma barra de busca no topo para filtrar por nome, comando ou botões.
+- **Configuração do atalho:** exibe as configurações do atalho atual.
+
+Você obviamente encontrará a primeira coluna completamente vazia, pois não há atalhos salvos ainda. Então você precisa ir na segunda coluna para criar seu primeiro atalho.
+
+O que você preenche em cada campo?
+
+- **Nome do atalho:** aqui você pode colocar literalmente qualquer coisa, mas é sensato colocar um nome descritivo, que você consiga lembrar depois.
+- **Combo:** aqui começa a mágica. Com o controle conectado, clique em "Gravar combo" e então aperte a combinação de botões da sua preferência. Tendo o combo gravado, clique em "Parar gravação". Agora o atalho estará associado a esse combo.
+- **Cooldown:** é o tempo mínimo, em segundos, que o Blaster espera antes de disparar o **mesmo comando** de novo. É importante para não acabar "spammando" o comando e travar o PC. Por padrão vem em 0,40 s (400 milissegundos), com mínimo de 0,01 s e máximo de 5 s.
+- **Comando do terminal:** é o comando que o Linux precisa executar para que a função que você quer aconteça. Caso tenha desconhecimento de comandos no Linux, relaxa: a aba Lista da Comunidade te dá uma ajuda com isso. Se nem mesmo o que você quer estiver na lista, consulte a internet ou seu agente de IA favorito para ajudar a criar um comando. **Sempre teste o comando em um terminal antes de associá-lo ao combo**, para ver se funciona.
+
+Com os campos preenchidos, clique em "Salvar atalho". Ele aparecerá na lista de atalhos mapeados e **já passa a valer na hora**, sem precisar reiniciar nada.
+
+Selecionando um atalho salvo, você poderá fazer três coisas:
+
+- Clicando em "Deletar atalho selecionado", ele apaga o atalho permanentemente (com uma confirmação antes).
+- Alterando os campos e clicando em "Atualizar atalho", ele será modificado, substituindo a configuração anterior.
+- Clicando em "Cancelar edição", você simplesmente mantém o atalho como estava.
+
+### Como os combos funcionam (leia isto!)
+
+- **O combo é uma combinação de botões segurados ao mesmo tempo.** A ordem em que você apertou na hora de gravar não importa, e não existem "sequências" (apertar A, depois B).
+- **Botões extras não atrapalham.** Se o combo é `A + B` e você estiver segurando `A + B + X`, o atalho dispara do mesmo jeito.
+- **Por causa disso, cuidado com combos que contêm outros.** Se você tem um atalho no combo `A` e outro no combo `A + B`, apertar `A + B` dispara os dois. Evite repetir combos ou criar combos que sejam "parte" de outros.
+- **Os nomes dos botões** aparecem como o Linux os enxerga, por exemplo `GATILHO_DIREITO + BTN_TR + BTN_B`. O nome exato pode variar conforme o controle, e o Blaster mostra exatamente o que o seu controle enviou. Os gatilhos aparecem como `GATILHO_ESQUERDO` / `GATILHO_DIREITO` e o direcional como `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT` e `DPAD_RIGHT`.
+- **Apenas botões, D-pad e gatilhos contam.** Mexer os analógicos (sticks) não faz parte dos combos.
+- **O Blaster só escuta, não "rouba" os botões.** O jogo continua recebendo normalmente tudo que você aperta. Por isso, escolha combos que você não usa no jogo (ou use a Catraca, descrita abaixo).
+
+### Função Catraca (pausar todos os atalhos)
+
+A Catraca é um comando especial, `blaster://toggle_catraca`, que **pausa ou retoma todos os atalhos** de uma vez. É útil para jogos que usam os mesmos botões dos seus combos.
+
+Para usar, vá na Lista da Comunidade, injete o comando da Catraca e grave um combo para ele. Ao acionar, o Blaster envia uma notificação do sistema ("Atalhos CONGELADOS 🔒" ou "Atalhos ATIVADOS 🔓"). Detalhes importantes:
+
+- O combo da própria Catraca continua funcionando mesmo quando tudo está pausado, para você poder destravar.
+- O estado fica só na memória: reiniciar o daemon ou o computador volta tudo para "ativado".
+- Mantenha o cooldown padrão (ou maior) nesse atalho para ele não alternar várias vezes seguidas.
+- A notificação depende do `notify-send` (pacote `libnotify`), que o instalador já cuida de instalar.
+
+### Aba Lista da Comunidade
+
+Esta aba tem como propósito permitir a criação de atalhos sem a necessidade de digitar os comandos propriamente ditos, com opções que funcionam no X11 e no Wayland (cada item indica o ambiente recomendado). Basta selecionar um dos comandos da lista e clicar em "Injetar comando selecionado no Construtor de Atalhos".
+
+Fazendo isso, o Blaster volta para a aba do Gerenciador, e agora os campos de nome e comando estarão preenchidos, bastando gravar o combo e salvar o atalho.
+
+Alguns comandos dependem de programas que o instalador não instala. Veja a [tabela abaixo](#comandos-da-lista-da-comunidade-e-suas-dependências).
+
+### Aba Debug
+
+É uma ferramenta para usuários um pouco mais avançados. Ela mostra:
+
+- Se o **daemon está rodando** ("● Daemon rodando em segundo plano") ou parado.
+- Tudo que o daemon registra em tempo real: conexões ao controle, comandos executados, avisos e erros. As cores ajudam: verde para comando executado, azul para controle conectado, laranja para avisos e vermelho para erros.
+
+Clicando em "Limpar tela", ele limpa o log exibido no Blaster (sem apagar o arquivo). Clicando em "Abrir arquivo de log", ele abre o log completo do daemon, caso precise consultar algo. O arquivo fica em `~/.config/blaster/daemon.log`.
+
+## Comandos da Lista da Comunidade e suas dependências
+
+O instalador instala o `playerctl` (opcional). Para os demais, você precisa ter o programa no seu sistema. Os nomes dos pacotes podem variar conforme a distro.
+
+| Comando | Precisa de | Observações |
+|---|---|---|
+| `playerctl ...` | `playerctl` | Instalado pelo instalador (opcional). |
+| `wpctl ...` | PipeWire + WirePlumber | Já vem na maioria das distros recentes. |
+| `pactl ...` | PulseAudio ou `pipewire-pulse` | Alternativa legada ao `wpctl`. |
+| `ydotool ...` | `ydotool` e o serviço `ydotoold` rodando | Para Wayland. Precisa de permissão para o `/dev/uinput`. O instalador **não** configura isso. |
+| `wmctrl ...` | `wmctrl` | Somente X11. |
+| `unclutter` | `unclutter` | Somente X11. |
+| `steam steam://open/bigpicture` | Steam instalada | |
+| `flatpak run org.pegasus_frontend.Pegasus` | Flatpak + Pegasus instalados | |
+| `nemo` | Nemo | Padrão do Cinnamon/Linux Mint. Em outros ambientes, troque pelo seu gerenciador de arquivos (`nautilus`, `dolphin`...). |
+| `gnome-system-monitor` | GNOME System Monitor | Troque pelo equivalente do seu ambiente, se necessário. |
+
+## Perguntas frequentes e esclarecimentos
+
+**O Blaster precisa ficar aberto para os atalhos funcionarem?**
+Não. Quem executa os atalhos é o daemon, que roda em segundo plano desde que o computador liga. A interface só serve para criar e editar.
+
+**Preciso reiniciar depois de criar ou editar um atalho?**
+Não. O daemon percebe a mudança no arquivo de configuração e recarrega sozinho.
+
+**Ele "rouba" os botões do controle dos meus jogos?**
+Não. O Blaster apenas escuta os botões, e o jogo continua recebendo tudo normalmente. Escolha combos que não atrapalhem o jogo ou use a Catraca.
+
+**Funciona com mais de um controle ao mesmo tempo?**
+Não, um por vez (o controle escolhido na barra do topo).
+
+**E se o controle desconectar?**
+O daemon tenta reconectar automaticamente, primeiro pelo caminho salvo e depois procurando pelo nome do último controle usado.
+
+**Funciona no Windows ou macOS?**
+Não. O Blaster é feito exclusivamente para Linux.
+
+**Posso fazer sequências (apertar A, depois B)?**
+Ainda não. Os combos são sempre botões segurados ao mesmo tempo.
+
+**Os comandos rodam como administrador?**
+Não, rodam com as permissões do **seu usuário**. Por isso, não use `sudo` nos comandos (não haveria como digitar a senha).
+
+**Por que meu comando não mostra erro nenhum quando falha?**
+A saída dos comandos é descartada. Se algo não funciona, teste o comando em um terminal para ver a mensagem de erro. A aba Debug mostra se o Blaster **disparou** o comando, mas não o que o comando respondeu.
+
+**Onde ficam meus dados?**
+Tudo fica em `~/.config/blaster/`: `blaster_config.json` (atalhos e controle escolhido) e `daemon.log` (log). Para fazer backup ou levar seus atalhos para outro PC, copie o `blaster_config.json` e, no outro PC, abra o Blaster e selecione o controle de novo.
+
+**Quais controles funcionam?**
+Em teoria, qualquer controle que o Linux reconheça como gamepad. O Blaster ignora as "interfaces fantasmas" de teclado/mouse que alguns receptores 2.4 GHz criam. Atenção: o reconhecimento dos gatilhos analógicos foi pensado para controles no estilo Xbox, e em outros modelos (como os de PlayStation) os gatilhos podem se comportar diferente. Se tiver problemas, abra uma issue contando o modelo.
+
+## Solução de problemas
+
+| Sintoma | O que fazer |
+|---|---|
+| "Permissão negada" ao rodar o instalador | Rode `bash install.sh` ou `chmod +x install.sh`. |
+| O controle não aparece na lista | Confirme que ele está conectado e clique em "Atualizar lista". Verifique se você reiniciou/relogou depois de entrar no grupo `input` (`id -nG` deve listar `input`). Veja se o Linux o enxerga com `ls /dev/input/by-id/`. |
+| Aba Debug mostra "Daemon parado" | Reinicie o computador. Confirme que existe ao menos um atalho salvo e um controle selecionado (sem atalhos o daemon fica em espera). Verifique se o arquivo `~/.config/autostart/blaster_daemon.desktop` existe. Para iniciar na mão: `nohup python3 /opt/Blaster/daemon.py >/dev/null 2>&1 &`. |
+| O atalho não dispara | Veja na aba Debug se aparece "Executando atalho". Se aparecer, o problema é o **comando**: teste-o no terminal. Se não aparecer, confira se a Catraca não está pausando tudo, se o combo está certo e se o cooldown não está alto demais. |
+| Logo depois de ligar o PC nada funciona | É normal esperar uns 15 segundos após o login, o daemon aguarda o ambiente gráfico estabilizar. |
+| Comandos `ydotool` não fazem nada | Garanta que o serviço `ydotoold` está rodando e que seu usuário tem permissão no `/dev/uinput`. |
+| A notificação da Catraca não aparece | Verifique se o `notify-send` está instalado (pacote `libnotify-bin` ou `libnotify`). |
+| A interface abre com problema visual no Wayland | Force o modo X11 abrindo com: `QT_QPA_PLATFORM=xcb blaster` |
+
+Se nada resolver, [abra uma issue](https://github.com/MrDeltaMan/Blaster/issues) com as informações pedidas na seção de contribuição.
+
+## Segurança e privacidade
+
+- **Grupo `input`:** para ler o controle, o usuário precisa estar no grupo `input`. Esse grupo dá acesso de leitura a **todos** os dispositivos de entrada do computador, inclusive o teclado. O Blaster só escuta o controle escolhido (para montar a lista de dispositivos ele apenas consulta as capacidades de cada um, sem ler seus eventos), e o código é aberto para você conferir. Mesmo assim, se você não se sentir confortável, não aceite a pergunta do instalador, ciente de que o Blaster talvez não enxergue seu controle.
+- **Comandos:** cada atalho executa um comando de terminal com as suas permissões. Nunca cole comandos que você não entende ou não confia. Eles ficam em texto puro no `blaster_config.json`.
+- **Internet:** o código do Blaster não faz nenhuma conexão de rede. A Lista da Comunidade é uma lista fixa dentro do próprio programa, não é baixada de lugar nenhum. A única coisa que usa a internet é o gerenciador de pacotes da sua distro, durante a instalação das dependências.
+- **Sem garantias:** o Blaster executa comandos no seu sistema, então use com responsabilidade. Ele é fornecido "como está", sem garantia de qualquer tipo.
+
+## Como contribuir
+
+Toda ajuda é bem-vinda, de qualquer tamanho: corrigir um erro de digitação no README, sugerir uma ideia, adicionar um comando à Lista da Comunidade ou mexer no código.
+
+### Formas de contribuir
+
+- **Reportar bugs:** abra uma [issue](https://github.com/MrDeltaMan/Blaster/issues).
+- **Sugerir ideias** e melhorias, também por issue.
+- **Adicionar comandos à Lista da Comunidade** (veja abaixo, é a forma mais fácil de começar).
+- **Melhorar a documentação** ou testar em outras distros e controles.
+- **Corrigir bugs ou criar funções novas** no código.
+
+### Como reportar um bug
+
+Inclua, se possível:
+
+1. Sua distro e versão: `cat /etc/os-release`
+2. Tipo de sessão (X11 ou Wayland): `echo $XDG_SESSION_TYPE`
+3. Modelo do controle e como ele conecta (USB, Bluetooth, receptor 2.4 GHz).
+4. O que você fez, o que esperava e o que aconteceu.
+5. As últimas linhas do log (`~/.config/blaster/daemon.log` ou a aba Debug). Revise antes de colar, caso haja algo pessoal.
+
+### Como o projeto é organizado
+
+| Arquivo | Função |
+|---|---|
+| `main.py` | Interface (PyQt6) e a Lista da Comunidade (`COMANDOS_COMUNIDADE`). |
+| `daemon.py` | O motor em segundo plano: lê o controle e executa os comandos. |
+| `install.sh` | Instalador, atualizador e desinstalador multi-distro. |
+| `blaster.svg` | Ícone do programa. |
+
+A interface e o daemon **não conversam diretamente**. Eles se comunicam por arquivos:
+
+- **`~/.config/blaster/blaster_config.json`:** a interface escreve, o daemon lê (e recarrega sozinho quando o arquivo muda).
+- **`~/.config/blaster/daemon.log`:** o daemon escreve, a aba Debug acompanha como um `tail -f`.
+- **Socket abstrato `\0blaster_daemon_lock`:** garante que só exista um daemon rodando, e a interface o usa para saber se ele está ativo.
+
+Formato do arquivo de configuração:
+
+```json
+{
+    "gamepad_path": "/dev/input/by-id/usb-...-event-joystick",
+    "atalhos": [
+        {
+            "nome": "Aumentar volume",
+            "combo": ["BTN_TR", "DPAD_UP"],
+            "comando": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
+            "cooldown": 0.2
+        }
+    ]
+}
+```
+
+### Rodando o projeto para desenvolver
+
+Instale as dependências (rodar o `./install.sh` uma vez já resolve) e depois execute direto da pasta do projeto:
+
+```
+python3 main.py      # interface
+python3 daemon.py    # daemon (em outro terminal: os logs aparecem na tela)
+```
+
+Dois cuidados:
+
+- Se o daemon instalado já estiver rodando, o `daemon.py` da sua pasta encerra na hora (só pode haver uma instância). Rode antes: `pkill -f daemon.py`
+- Ao abrir o `main.py` pela primeira vez, o Blaster cria o arquivo `~/.config/autostart/blaster_daemon.desktop` apontando para **a pasta onde ele está**. Se você estiver testando de uma pasta de desenvolvimento, apague esse arquivo depois (ou rode o `./install.sh` para apontar para `/opt/Blaster`).
+
+### Fluxo de contribuição
+
+1. Faça um **fork** do repositório no GitHub.
+2. Clone o seu fork e crie uma branch:
+   ```
+   git clone https://github.com/SEU_USUARIO/Blaster
+   cd Blaster
+   git checkout -b minha-melhoria
+   ```
+3. Faça suas alterações e teste.
+4. Faça o commit com uma mensagem clara e envie:
+   ```
+   git add .
+   git commit -m "Descreva o que mudou"
+   git push origin minha-melhoria
+   ```
+5. No GitHub, abra um **Pull Request** explicando o que você mudou e por quê.
+
+### Boas práticas
+
+- Mantenha as mudanças focadas: um Pull Request por assunto.
+- O projeto usa português (nomes, comentários e mensagens). Siga o padrão do código existente.
+- Mantenha a compatibilidade com **X11 e Wayland** e com as três famílias de distro do instalador.
+- Evite adicionar dependências novas sem necessidade. Se adicionar, atualize o `install.sh` e a seção de requisitos deste README.
+- Se criar arquivos novos que precisam ser instalados, inclua-os na lista `ARQUIVOS` e na etapa de cópia do `install.sh`.
+- Antes de enviar, faça uma checagem rápida:
+  ```
+  python3 -m py_compile main.py daemon.py
+  bash -n install.sh
+  ```
+  e teste de verdade com um controle: gravar combo, salvar, disparar o atalho, editar e apagar.
+
+### Adicionando um comando à Lista da Comunidade
+
+Edite a lista `COMANDOS_COMUNIDADE` no começo do `main.py` e acrescente um item no formato abaixo, dentro da seção que fizer mais sentido (mídia, áudio, janelas, utilitários...):
+
+```python
+{
+    "comando": "playerctl play-pause",
+    "descricao": "Reproduzir/Pausar música ou vídeo em segundo plano (Spotify, VLC, Navegador, etc.).",
+    "ambiente": "Universal (X11 / Wayland)"
+},
+```
+
+Antes de enviar, confira:
+
+- O comando **foi testado** por você, em um terminal e depois como atalho.
+- O campo `ambiente` está correto (`X11`, `Wayland` ou `Universal`).
+- A descrição está em português e diz claramente o que o comando faz.
+- Não usa `sudo`, não apaga arquivos e não baixa nem executa código da internet.
+- Se depender de um programa que o instalador não instala, adicione uma linha na tabela de [dependências](#comandos-da-lista-da-comunidade-e-suas-dependências) deste README.
+
+## Licença e uso livre
+
+O Blaster é software livre e o código é **100% aberto**. Você pode usar, copiar, estudar, modificar e redistribuir como quiser, inclusive criar a sua própria versão do Blaster (um fork) e levá-la para onde achar melhor, sem precisar pedir permissão.
+
+Me dar crédito é meramente uma cortesia, nada obrigatório, mas que eu fico muito grato. Se quiser fazer isso, um link para o repositório original já basta: https://github.com/MrDeltaMan/Blaster
+
+Dois avisos honestos:
+
+- **Sem garantia:** o programa é fornecido "como está", e o uso é por sua conta e risco.
+- **Dependências têm as próprias licenças:** o Blaster usa bibliotecas de terceiros, como o PyQt6 (licenciado sob GPLv3 ou licença comercial). Se for distribuir uma versão modificada, vale conferir as licenças das dependências que ela usa.
+
+
+
+
+
+
+
+
+
+
+
+//install.sh\\
+
+#!/usr/bin/env bash
+# Instalador do Blaster — multi-distro (Debian/Ubuntu/Mint, Fedora/RHEL, Arch/Manjaro)
+#
+# Uso:
+#   ./install.sh               instala (ou atualiza) o Blaster
+#   ./install.sh --uninstall   remove o Blaster (mantém ~/.config/blaster)
+#   ./install.sh --yes         não faz perguntas (assume "sim")
+
+set -euo pipefail
+
+INSTALL_DIR="/opt/Blaster"
+BIN_LINK="/usr/local/bin/blaster"
+DESKTOP_FILE="/usr/share/applications/blaster.desktop"
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ARQUIVOS=(main.py daemon.py blaster.svg)
+
+ACAO="instalar"
+ASSUME_SIM=0
+for arg in "$@"; do
+    case "$arg" in
+        --uninstall) ACAO="desinstalar" ;;
+        --yes|-y)    ASSUME_SIM=1 ;;
+        -h|--help)   sed -n '2,8p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        *) echo "Opção desconhecida: $arg"; exit 1 ;;
+    esac
+done
+
+info() { printf '\033[1;34m[Blaster]\033[0m %s\n' "$*"; }
+aviso() { printf '\033[1;33m[Blaster]\033[0m %s\n' "$*"; }
+erro() { printf '\033[1;31m[Blaster]\033[0m %s\n' "$*" >&2; }
+
+perguntar() {
+    # perguntar "texto" -> retorna 0 para sim
+    [[ $ASSUME_SIM -eq 1 ]] && return 0
+    local resp
+    read -r -p "$1 [S/n] " resp
+    [[ -z "$resp" || "$resp" =~ ^[sSyY] ]]
+}
+
+# --- Root ---------------------------------------------------------------------
+if [[ $EUID -ne 0 ]]; then
+    if command -v sudo >/dev/null 2>&1; then
+        info "Pedindo permissão de administrador..."
+        exec sudo --preserve-env=HOME bash "${BASH_SOURCE[0]}" "$@"
+    fi
+    erro "Execute como root (ou instale o sudo)."
+    exit 1
+fi
+
+# Usuário real (quem chamou o sudo)
+USUARIO="${SUDO_USER:-}"
+if [[ -z "$USUARIO" || "$USUARIO" == "root" ]]; then
+    USUARIO=""
+    aviso "Não consegui identificar o usuário comum; passos por-usuário serão pulados."
+fi
+HOME_USUARIO=""
+[[ -n "$USUARIO" ]] && HOME_USUARIO="$(getent passwd "$USUARIO" | cut -d: -f6)"
+
+# --- Detecção da distro -------------------------------------------------------
+detectar_familia() {
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    local ids=" ${ID:-} ${ID_LIKE:-} "
+    case "$ids" in
+        *" arch "*)                            echo "arch" ;;
+        *" fedora "*|*" rhel "*|*" centos "*)  echo "fedora" ;;
+        *" debian "*|*" ubuntu "*)             echo "debian" ;;
+        *)                                     echo "desconhecida" ;;
+    esac
+}
+
+instalar_dependencias() {
+    local familia="$1"
+    case "$familia" in
+        debian)
+            info "Instalando dependências (apt)..."
+            apt-get update
+            apt-get install -y python3 python3-pyqt6 python3-evdev libnotify-bin xdg-utils
+            apt-get install -y playerctl qt6-wayland || aviso "Pacotes opcionais (playerctl, qt6-wayland) não instalados."
+            ;;
+        fedora)
+            info "Instalando dependências (dnf)..."
+            dnf install -y python3 python3-pyqt6 python3-evdev libnotify xdg-utils
+            dnf install -y playerctl qt6-qtwayland || aviso "Pacotes opcionais (playerctl, qt6-qtwayland) não instalados."
+            ;;
+        arch)
+            info "Instalando dependências (pacman)..."
+            pacman -S --needed --noconfirm python python-pyqt6 python-evdev libnotify xdg-utils
+            pacman -S --needed --noconfirm playerctl qt6-wayland || aviso "Pacotes opcionais (playerctl, qt6-wayland) não instalados."
+            ;;
+        *)
+            erro "Distro não reconhecida. Instale manualmente: python3, PyQt6, python-evdev, libnotify (notify-send), xdg-utils."
+            erro "Depois rode de novo com as dependências prontas (o script segue sem tentar instalá-las)."
+            return 1
+            ;;
+    esac
+}
+
+# --- Desinstalação ------------------------------------------------------------
+desinstalar() {
+    info "Removendo o Blaster..."
+    pkill -f "$INSTALL_DIR/daemon.py" 2>/dev/null || true
+    pkill -f "$INSTALL_DIR/main.py" 2>/dev/null || true
+    rm -rf "$INSTALL_DIR"
+    rm -f "$BIN_LINK" "$DESKTOP_FILE"
+    if [[ -n "$HOME_USUARIO" ]]; then
+        rm -f "$HOME_USUARIO/.config/autostart/blaster_daemon.desktop"
+    fi
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
+    info "Pronto. Suas macros em ~/.config/blaster foram mantidas."
+    exit 0
+}
+
+[[ "$ACAO" == "desinstalar" ]] && desinstalar
+
+# --- Instalação ---------------------------------------------------------------
+for f in "${ARQUIVOS[@]}"; do
+    if [[ ! -f "$SRC_DIR/$f" ]]; then
+        erro "Arquivo '$f' não encontrado ao lado do install.sh ($SRC_DIR)."
+        exit 1
+    fi
+done
+
+FAMILIA="$(detectar_familia)"
+info "Família de distro detectada: $FAMILIA"
+instalar_dependencias "$FAMILIA" || aviso "Seguindo sem instalar dependências automaticamente."
+
+info "Copiando arquivos para $INSTALL_DIR..."
+install -d -m 755 "$INSTALL_DIR"
+install -m 755 "$SRC_DIR/main.py"     "$INSTALL_DIR/main.py"
+install -m 755 "$SRC_DIR/daemon.py"   "$INSTALL_DIR/daemon.py"
+install -m 644 "$SRC_DIR/blaster.svg" "$INSTALL_DIR/blaster.svg"
+
+info "Criando o comando 'blaster'..."
+cat > "$BIN_LINK" <<EOF
+#!/bin/sh
+exec python3 "$INSTALL_DIR/main.py" "\$@"
+EOF
+chmod 755 "$BIN_LINK"
+
+info "Criando entrada no menu de aplicativos..."
+cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Blaster
+GenericName=Gamepad Macro Generator
+Comment=Crie atalhos no Linux usando controles de videogame
+Exec=$BIN_LINK
+Icon=$INSTALL_DIR/blaster.svg
+Terminal=false
+Categories=Utility;Settings;
+StartupWMClass=blaster
+EOF
+chmod 644 "$DESKTOP_FILE"
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
+
+# --- Permissão de leitura dos controles (/dev/input) ---------------------------
+if [[ -n "$USUARIO" ]] && ! id -nG "$USUARIO" | tr ' ' '\n' | grep -qx input; then
+    aviso "Para ler o controle, o usuário '$USUARIO' pode precisar estar no grupo 'input'."
+    aviso "Atenção: esse grupo dá acesso de leitura a TODOS os dispositivos de entrada (inclusive teclado)."
+    if perguntar "Adicionar '$USUARIO' ao grupo 'input'?"; then
+        usermod -aG input "$USUARIO"
+        PRECISA_RELOGIN=1
+    fi
+fi
+
+echo
+info "Instalação concluída!"
+info "Abra pelo menu de aplicativos ou rodando: blaster"
+info "Na primeira abertura, o app configura o daemon para iniciar com o sistema."
+[[ "${PRECISA_RELOGIN:-0}" -eq 1 ]] && aviso "Saia da sessão e entre de novo (ou reinicie) para o grupo 'input' valer."
+exit 0
+
+
+
+
+
+
+
+
+
+
+
+//main.py\\ 
+
+import sys
+import time
+import json
+import select
+import os
+import socket
+import subprocess
+
+# Força o Qt a tentar o Wayland nativo. Se falhar, ele recua para o XWayland (X11) automaticamente.
+if "QT_QPA_PLATFORM" not in os.environ:
+    os.environ["QT_QPA_PLATFORM"] = "wayland;xcb"
+
+from pathlib import Path
+from typing import Dict, List, Optional, Any
+from PyQt6.QtGui import QIcon, QTextCursor
+
+from PyQt6.QtWidgets import (
+    QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
+    QLabel, QLineEdit, QComboBox, QListWidget, QDoubleSpinBox,
+    QGroupBox, QListWidgetItem, QMessageBox, QSplitter,
+    QTabWidget, QTableWidget, QTableWidgetItem, QHeaderView, QTextEdit
+)
+from PyQt6.QtCore import QThread, pyqtSignal, Qt
+from evdev import InputDevice, list_devices, ecodes
+
+# ==============================================================================
+# 📝 LISTA DE COMANDOS DA COMUNIDADE
+# ==============================================================================
+COMANDOS_COMUNIDADE = [
+    {
+        "comando": "blaster://toggle_catraca",
+        "descricao": "Função Catraca: Pausa ou retoma instantaneamente todos os atalhos em segundo plano. Envia notificação nativa.",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "steam steam://open/bigpicture",
+        "descricao": "Inicializa a Steam diretamente no Modo Big Picture (interface de console para TV/Gamepad).",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "flatpak run org.pegasus_frontend.Pegasus",
+        "descricao": "Inicializa o Pegasus Frontend em modo tela cheia para navegação com o Gamepad.",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "pkill -9 -f pegasus",
+        "descricao": "Força o encerramento do processo do Pegasus Frontend caso o app trave ou congele.",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    # --- CONTROLE DE MÍDIA COM PLAYERCTL (Excelente para passar músicas jogando) ---
+    {
+        "comando": "playerctl play-pause",
+        "descricao": "Reproduzir/Pausar música ou vídeo em segundo plano (Spotify, VLC, Navegador, etc.).",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "playerctl next",
+        "descricao": "Avança para a próxima faixa de música ou vídeo.",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "playerctl previous",
+        "descricao": "Retorna para a faixa de música ou vídeo anterior.",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    # --- GERENCIAMENTO DE ÁUDIO ---
+    {
+        "comando": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
+        "descricao": "Moderno (PipeWire): Aumenta o volume mestre do áudio do sistema em 5%.",
+        "ambiente": "Wayland / Modern Linux Mint"
+    },
+    {
+        "comando": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+        "descricao": "Moderno (PipeWire): Diminui o volume mestre do áudio do sistema em 5%.",
+        "ambiente": "Wayland / Modern Linux Mint"
+    },
+    {
+        "comando": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "descricao": "Silencia (Mute) ou reativa o áudio principal do sistema instantaneamente.",
+        "ambiente": "Universal (PipeWire)"
+    },
+    {
+        "comando": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+        "descricao": "Legado (PulseAudio): Aumenta o volume mestre do sistema em 5%.",
+        "ambiente": "X11 (PulseAudio)"
+    },
+    {
+        "comando": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
+        "descricao": "Legado (PulseAudio): Diminui o volume mestre do sistema em 5%.",
+        "ambiente": "X11 (PulseAudio)"
+    },
+    # --- GERENCIAMENTO DE JANELAS ---
+    {
+        "comando": "ydotool key alt+f4",
+        "descricao": "Simula Alt+F4 para fechar a janela ou jogo ativo que estiver em primeiro plano.",
+        "ambiente": "Wayland"
+    },
+    {
+        "comando": "wmctrl -c :ACTIVE:",
+        "descricao": "Solicita o fechamento gracioso da janela que está atualmente ativa em primeiro plano.",
+        "ambiente": "X11"
+    },
+    {
+        "comando": "pkill unclutter || unclutter -idle 0 &",
+        "descricao": "Oculta ou mostra o cursor do mouse na tela (útil se o ponteiro travar no meio do jogo).",
+        "ambiente": "X11"
+    },
+    # --- UTILITÁRIOS ---
+    {
+        "comando": "nemo",
+        "descricao": "Abre o gerenciador de arquivos padrão do sistema (Nemo).",
+        "ambiente": "Universal (X11 / Wayland)"
+    },
+    {
+        "comando": "gnome-system-monitor",
+        "descricao": "Abre o Monitor de Sistema para checar uso de CPU/RAM ou derrubar processos travados.",
+        "ambiente": "Universal (X11 / Wayland)"
+    }
+]
+
+CONFIG_DIR = Path.home() / ".config" / "blaster"
+ARQUIVO_CONFIG = CONFIG_DIR / "blaster_config.json"
+ARQUIVO_LOG = CONFIG_DIR / "daemon.log"
+
+# Mesmo nome de socket abstrato usado em daemon.py::garantir_instancia_unica().
+# Usado aqui só para PERGUNTAR se o daemon está de pé; o bind é sempre liberado em seguida.
+NOME_LOCK_DAEMON = "\0blaster_daemon_lock"
+
+PATH_ICONE_OPT = Path("/opt/Blaster/blaster.svg")
+PATH_ICONE_FALLBACK = CONFIG_DIR / "blaster.svg"
+CAMINHO_ICONE_FINAL = PATH_ICONE_OPT if PATH_ICONE_OPT.exists() else PATH_ICONE_FALLBACK
+
+ESTILO_DARK = """
+QWidget {
+    background-color: #1E1E2E;
+    color: #CDD6F4;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+}
+QGroupBox {
+    border: 1px solid #313244;
+    border-radius: 14px;
+    margin-top: 14px;
+    font-weight: bold;
+    background-color: #1B1B2A;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 0 10px;
+    color: #89B4FA;
+}
+QLineEdit, QDoubleSpinBox, QComboBox {
+    background-color: #313244;
+    border: 1px solid #45475A;
+    border-radius: 10px;
+    padding: 9px 10px;
+    color: #CDD6F4;
+}
+QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus {
+    border: 1px solid #89B4FA;
+}
+QComboBox::drop-down {
+    border-left: 1px solid #45475A;
+    width: 24px;
+}
+QPushButton {
+    background-color: #45475A;
+    color: #CDD6F4;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: bold;
+}
+QPushButton:hover {
+    background-color: #585B70;
+}
+QPushButton:pressed {
+    background-color: #313244;
+}
+QListWidget {
+    background-color: #181825;
+    border: 1px solid #313244;
+    border-radius: 12px;
+    padding: 6px;
+    outline: 0;
+}
+QListWidget::item {
+    padding: 10px;
+    margin: 4px 2px;
+    border-bottom: 1px solid #313244;
+    border-radius: 10px;
+}
+QListWidget::item:selected {
+    background-color: #313244;
+    color: #89B4FA;
+}
+QTextEdit#log_debug {
+    background-color: #11111B;
+    border: 1px solid #313244;
+    border-radius: 12px;
+    padding: 8px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 12px;
+}
+QScrollBar:vertical {
+    background: #181825;
+    width: 10px;
+    margin: 12px 2px 12px 2px;
+    border-radius: 5px;
+}
+QScrollBar::handle:vertical {
+    background: #45475A;
+    min-height: 30px;
+    border-radius: 5px;
+}
+QScrollBar::handle:vertical:hover {
+    background: #585B70;
+}
+QLabel#subtitle {
+    color: #9399B2;
+}
+QLabel#status_ok {
+    color: #A6E3A1;
+    font-weight: 700;
+}
+QLabel#status_bad {
+    color: #F38BA8;
+    font-weight: 700;
+}
+QLabel#combo_box {
+    font-size: 14px;
+    color: #CDD6F4;
+    padding: 10px 12px;
+    background: #181825;
+    border-radius: 10px;
+    border: 1px dashed #45475A;
+}
+QToolTip {
+    background-color: #1E1E2E;
+    color: #CDD6F4;
+    border: 1px solid #45475A;
+}
+QTabWidget::pane {
+    border: 1px solid #313244;
+    border-radius: 12px;
+    background-color: #1E1E2E;
+}
+QTabBar::tab {
+    background-color: #313244;
+    color: #CDD6F4;
+    padding: 10px 18px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    margin-right: 4px;
+    font-weight: bold;
+}
+QTabBar::tab:selected {
+    background-color: #1E1E2E;
+    color: #89B4FA;
+    border: 1px solid #313244;
+    border-bottom-color: #1E1E2E;
+}
+QTabBar::tab:hover:!selected {
+    background-color: #45475A;
+}
+QTableWidget {
+    background-color: #181825;
+    border: 1px solid #313244;
+    border-radius: 12px;
+    gridline-color: #313244;
+    color: #CDD6F4;
+    outline: 0;
+}
+QHeaderView::section {
+    background-color: #313244;
+    color: #89B4FA;
+    padding: 8px;
+    border: 1px solid #181825;
+    font-weight: bold;
+}
+QTableWidget::item:selected {
+    background-color: #313244;
+    color: #CDD6F4;
+}
+"""
+
+class GamepadListener(QThread):
+    botao_pressionado = pyqtSignal(str)
+    status_conexao = pyqtSignal(str)
+
+    def __init__(self, device_path: Optional[str] = None):
+        super().__init__()
+        self.device_path = device_path
+        self.rodando = True
+
+    def alterar_dispositivo(self, path: Optional[str]) -> None:
+        self.device_path = path
+
+    def run(self) -> None:
+        while self.rodando:
+            if not self.device_path:
+                self.status_conexao.emit("Nenhum controle selecionado")
+                for _ in range(10):
+                    if not self.rodando:
+                        return
+                    time.sleep(0.1)
+                continue
+
+            try:
+                # Resolve links simbólicos (udev por ID) de forma transparente para o evdev
+                caminho_aberto = self.device_path
+                path_real = os.path.realpath(caminho_aberto) if os.path.islink(caminho_aberto) else caminho_aberto
+
+                dev = InputDevice(path_real)
+                self.status_conexao.emit(f"Escutando: {dev.name}")
+
+                lt_pressionado = False
+                rt_pressionado = False
+
+                while self.rodando and self.device_path == caminho_aberto:
+                    r, _, _ = select.select([dev], [], [], 0.2)
+                    if not r:
+                        continue
+
+                    for event in dev.read():
+                        if event.type == ecodes.EV_KEY and event.value == 1:
+                            nome_botao = ecodes.keys.get(event.code, f"KEY_{event.code}")
+                            if isinstance(nome_botao, list):
+                                nome_botao = nome_botao[0]
+                            self.botao_pressionado.emit(str(nome_botao))
+
+                        elif event.type == ecodes.EV_ABS:
+                            if event.code == ecodes.ABS_HAT0X and event.value != 0:
+                                self.botao_pressionado.emit("DPAD_RIGHT" if event.value == 1 else "DPAD_LEFT")
+                            elif event.code == ecodes.ABS_HAT0Y and event.value != 0:
+                                self.botao_pressionado.emit("DPAD_DOWN" if event.value == 1 else "DPAD_UP")
+
+                            elif event.code in (ecodes.ABS_Z, getattr(ecodes, "ABS_GAS", -1)):
+                                if event.value > 150 and not lt_pressionado:
+                                    lt_pressionado = True
+                                    self.botao_pressionado.emit("GATILHO_ESQUERDO")
+                                elif event.value < 50:
+                                    lt_pressionado = False
+
+                            elif event.code in (ecodes.ABS_RZ, getattr(ecodes, "ABS_BRAKE", -1)):
+                                if event.value > 150 and not rt_pressionado:
+                                    rt_pressionado = True
+                                    self.botao_pressionado.emit("GATILHO_DIREITO")
+                                elif event.value < 50:
+                                    rt_pressionado = False
+
+            except (OSError, FileNotFoundError):
+                self.status_conexao.emit("Controle desconectado")
+                self.device_path = None
+                time.sleep(1)
+
+class DaemonLogTailer(QThread):
+    """
+    Não conversa com o daemon.py diretamente. Só acompanha o daemon.log (que o daemon já
+    escreve sozinho) como um 'tail -f', e reaproveita o mesmo socket abstrato de instância
+    única do daemon para checar, de fora, se ele está rodando agora. Assim a aba de debug
+    funciona independente de como o daemon foi iniciado (autostart, manual, etc.) e sem
+    exigir nenhuma mudança no daemon.py.
+    """
+    nova_linha = pyqtSignal(str)
+    status_daemon = pyqtSignal(bool)
+
+    def __init__(self, caminho_log: Path, parent=None):
+        super().__init__(parent)
+        self.caminho_log = caminho_log
+        self.rodando = True
+
+    @staticmethod
+    def daemon_esta_ativo() -> bool:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        try:
+            s.bind(NOME_LOCK_DAEMON)
+            return False  # conseguiu segurar o lock -> ninguém segurava -> daemon parado
+        except OSError:
+            return True   # lock já ocupado por outro processo -> daemon rodando
+        finally:
+            s.close()
+
+    def run(self) -> None:
+        posicao = 0
+        ultimo_status: Optional[bool] = None
+
+        # Carrega um pouco de histórico ao abrir, pra não começar com a tela em branco
+        if self.caminho_log.exists():
+            try:
+                conteudo = self.caminho_log.read_text(encoding="utf-8", errors="replace")
+                for linha in conteudo.splitlines()[-200:]:
+                    self.nova_linha.emit(linha)
+                posicao = self.caminho_log.stat().st_size
+            except OSError:
+                pass
+
+        while self.rodando:
+            status_atual = self.daemon_esta_ativo()
+            if status_atual != ultimo_status:
+                self.status_daemon.emit(status_atual)
+                ultimo_status = status_atual
+
+            try:
+                if self.caminho_log.exists():
+                    tamanho_atual = self.caminho_log.stat().st_size
+                    if tamanho_atual < posicao:
+                        posicao = 0  # log foi rotacionado ou apagado; recomeça do zero
+                    if tamanho_atual > posicao:
+                        with open(self.caminho_log, "r", encoding="utf-8", errors="replace") as f:
+                            f.seek(posicao)
+                            trecho = f.read()
+                            posicao = f.tell()
+                        for linha in trecho.splitlines():
+                            if linha.strip():
+                                self.nova_linha.emit(linha)
+            except OSError:
+                pass
+
+            for _ in range(20):  # ~2s no total, fatiado pra reagir rápido ao parar a thread
+                if not self.rodando:
+                    return
+                time.sleep(0.1)
+
+class BlasterApp(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.combo_atual: List[str] = []
+        self.gravando: bool = False
+        self.atalho_editando_index: Optional[int] = None
+        self.init_ui()
+        self.iniciar_thread()
+        self.iniciar_thread_log()
+        self.atualizar_lista_controles()
+        self.carregar_dispositivo_salvo()  # FIX: Carrega automaticamente ao iniciar o painel
+        self.carregar_atalhos_na_lista_visual()
+        self.verificar_e_instalar_autostart()
+
+    def init_ui(self) -> None:
+        self.setWindowTitle("Blaster Pro - Gamepad Shortcut Generator")
+        if CAMINHO_ICONE_FINAL.exists():
+            self.setWindowIcon(QIcon(str(CAMINHO_ICONE_FINAL)))
+
+        self.setMinimumSize(980, 680)
+        self.resize(1100, 720)
+
+        layout_principal = QVBoxLayout(self)
+        layout_principal.setContentsMargins(16, 16, 16, 16)
+        layout_principal.setSpacing(14)
+
+        barra_topo = QGroupBox("🎮 Conexão do Controle")
+        layout_topo = QHBoxLayout(barra_topo)
+
+        self.combo_controles = QComboBox(self)
+        self.combo_controles.setMinimumWidth(360)
+        self.combo_controles.currentIndexChanged.connect(self.ao_selecionar_controle)
+        layout_topo.addWidget(self.combo_controles, 3)
+
+        self.botao_atualizar = QPushButton("Atualizar lista", self)
+        self.botao_atualizar.clicked.connect(self.atualizar_lista_controles)
+        layout_topo.addWidget(self.botao_atualizar, 1)
+
+        self.label_status = QLabel("Status: Aguardando...", self)
+        self.label_status.setObjectName("status_bad")
+        layout_topo.addWidget(self.label_status, 2)
+        layout_principal.addWidget(barra_topo)
+
+        self.abas = QTabWidget(self)
+        self.aba_gerenciador = QWidget()
+        self.aba_comunidade = QWidget()
+        self.aba_debug = QWidget()
+
+        layout_aba_gerenciador = QVBoxLayout(self.aba_gerenciador)
+        layout_aba_gerenciador.setContentsMargins(0, 4, 0, 0)
+
+        layout_aba_comunidade = QVBoxLayout(self.aba_comunidade)
+        layout_aba_comunidade.setContentsMargins(12, 16, 12, 12)
+        layout_aba_comunidade.setSpacing(14)
+
+        layout_aba_debug = QVBoxLayout(self.aba_debug)
+        layout_aba_debug.setContentsMargins(12, 16, 12, 12)
+        layout_aba_debug.setSpacing(10)
+
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setChildrenCollapsible(False)
+
+        painel_lista = QGroupBox("⌨️ Atalhos Mapeados")
+        layout_lista_painel = QVBoxLayout(painel_lista)
+
+        self.input_busca = QLineEdit(self)
+        self.input_busca.setPlaceholderText("Buscar atalho...")
+        self.input_busca.textChanged.connect(self.aplicar_filtro_lista)
+        layout_lista_painel.addWidget(self.input_busca)
+
+        self.lista_visual_atalhos = QListWidget(self)
+        self.lista_visual_atalhos.itemClicked.connect(self.ao_clicar_para_editar)
+        layout_lista_painel.addWidget(self.lista_visual_atalhos, 1)
+
+        self.botao_deletar = QPushButton("Deletar atalho selecionado", self)
+        self.botao_deletar.setStyleSheet("background-color: #F38BA8; color: #11111B; font-weight: bold;")
+        self.botao_deletar.clicked.connect(self.ao_deletar_atalho)
+        layout_lista_painel.addWidget(self.botao_deletar)
+
+        painel_editor = QGroupBox("⚙️ Configuração do Atalho")
+        layout_editor = QVBoxLayout(painel_editor)
+
+        layout_editor.addWidget(QLabel("Nome do atalho:", self))
+        self.input_nome = QLineEdit(self)
+        self.input_nome.setPlaceholderText("Ex: Aumentar volume")
+        layout_editor.addWidget(self.input_nome)
+
+        layout_editor.addWidget(QLabel("Combo:", self))
+        self.botao_gravar = QPushButton("Gravar combo", self)
+        self.botao_gravar.setStyleSheet("background-color: #A6E3A1; color: #11111B; font-weight: bold;")
+        self.botao_gravar.clicked.connect(self.alternar_gravacao)
+        layout_editor.addWidget(self.botao_gravar)
+
+        self.label_combo_visual = QLabel("Combo atual: (clique em 'Gravar combo')", self)
+        self.label_combo_visual.setObjectName("combo_box")
+        layout_editor.addWidget(self.label_combo_visual)
+
+        layout_editor.addWidget(QLabel("Cooldown (segundos):", self))
+        self.input_cooldown = QDoubleSpinBox(self)
+        self.input_cooldown.setRange(0.01, 5.0)
+        self.input_cooldown.setSingleStep(0.05)
+        self.input_cooldown.setValue(0.40)
+        layout_editor.addWidget(self.input_cooldown)
+
+        layout_editor.addWidget(QLabel("Comando do terminal:", self))
+        self.input_comando = QLineEdit(self)
+        layout_editor.addWidget(self.input_comando)
+
+        layout_botoes_acao = QHBoxLayout()
+        self.botao_salvar = QPushButton("Salvar atalho", self)
+        self.botao_salvar.setStyleSheet("background-color: #89B4FA; color: #11111B; font-weight: bold; font-size: 14px;")
+        self.botao_salvar.clicked.connect(self.ao_salvar_atalho)
+        layout_botoes_acao.addWidget(self.botao_salvar, stretch=3)
+
+        self.botao_limpar_selecao = QPushButton("Cancelar edição", self)
+        self.botao_limpar_selecao.setStyleSheet("background-color: #585B70; color: #CDD6F4;")
+        self.botao_limpar_selecao.clicked.connect(self.resetar_modo_criacao)
+        self.botao_limpar_selecao.setVisible(False)
+        layout_botoes_acao.addWidget(self.botao_limpar_selecao, stretch=1)
+
+        layout_editor.addLayout(layout_botoes_acao)
+
+        splitter.addWidget(painel_lista)
+        splitter.addWidget(painel_editor)
+        splitter.setSizes([420, 560])
+        layout_aba_gerenciador.addWidget(splitter)
+
+        lbl_comunidade_titulo = QLabel("Selecione um comando pronto abaixo para preencher automaticamente o construtor:", self)
+        lbl_comunidade_titulo.setObjectName("subtitle")
+        layout_aba_comunidade.addWidget(lbl_comunidade_titulo)
+
+        self.tabela_comunidade = QTableWidget(len(COMANDOS_COMUNIDADE), 3, self)
+        self.tabela_comunidade.setHorizontalHeaderLabels(["Comando em Shell", "Descrição da Função", "Ambiente Recomendado"])
+
+        # 1. Ativa a quebra automática de texto para textos longos
+        self.tabela_comunidade.setWordWrap(True)
+
+        self.tabela_comunidade.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.tabela_comunidade.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        self.tabela_comunidade.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        self.tabela_comunidade.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.tabela_comunidade.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+
+        for i, item in enumerate(COMANDOS_COMUNIDADE):
+            self.tabela_comunidade.setItem(i, 0, QTableWidgetItem(item["comando"]))
+            self.tabela_comunidade.setItem(i, 1, QTableWidgetItem(item["descricao"]))
+            self.tabela_comunidade.setItem(i, 2, QTableWidgetItem(item["ambiente"]))
+
+        # 2. Força o recálculo da altura de cada linha após o preenchimento dos textos quebrados
+        self.tabela_comunidade.resizeRowsToContents()
+
+        layout_aba_comunidade.addWidget(self.tabela_comunidade)
+
+        self.btn_injetar = QPushButton("Injetar comando selecionado no Construtor de Atalhos 📥", self)
+        self.btn_injetar.setStyleSheet("background-color: #A6E3A1; color: #11111B; font-weight: bold; font-size: 13px;")
+        self.btn_injetar.clicked.connect(self.injetar_comando_comunidade)
+        layout_aba_comunidade.addWidget(self.btn_injetar)
+
+        # --- Aba Debug: status do daemon + acompanhamento do daemon.log em tempo real ---
+        barra_status_debug = QHBoxLayout()
+
+        self.label_status_daemon = QLabel("● Verificando daemon...", self)
+        self.label_status_daemon.setObjectName("status_bad")
+        barra_status_debug.addWidget(self.label_status_daemon, 3)
+
+        self.botao_limpar_log = QPushButton("Limpar tela", self)
+        self.botao_limpar_log.clicked.connect(lambda: self.texto_log.clear())
+        barra_status_debug.addWidget(self.botao_limpar_log, 1)
+
+        self.botao_abrir_log = QPushButton("Abrir arquivo de log", self)
+        self.botao_abrir_log.clicked.connect(self.abrir_arquivo_log)
+        barra_status_debug.addWidget(self.botao_abrir_log, 1)
+
+        layout_aba_debug.addLayout(barra_status_debug)
+
+        self.texto_log = QTextEdit(self)
+        self.texto_log.setObjectName("log_debug")
+        self.texto_log.setReadOnly(True)
+        layout_aba_debug.addWidget(self.texto_log, 1)
+
+        self.abas.addTab(self.aba_gerenciador, "🛠️ Gerenciador")
+        self.abas.addTab(self.aba_comunidade, "📚 Lista da Comunidade")
+        self.abas.addTab(self.aba_debug, "🐞 Debug")
+        layout_principal.addWidget(self.abas, 1)
+
+        self.label_aviso_daemon = QLabel("", self)
+        self.label_aviso_daemon.setWordWrap(True)
+        layout_principal.addWidget(self.label_aviso_daemon)
+
+    def verificar_e_instalar_autostart(self) -> None:
+        pasta_autostart = Path.home() / ".config" / "autostart"
+        pasta_autostart.mkdir(parents=True, exist_ok=True)
+        arquivo_desktop = pasta_autostart / "blaster_daemon.desktop"
+        caminho_daemon = Path(__file__).resolve().parent / "daemon.py"
+
+        conteudo_autostart = f"""[Desktop Entry]
+Type=Application
+Exec=python3 {caminho_daemon}
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Name=Blaster Daemon
+Comment=Motor de atalhos de controle para segundo plano
+Icon={CAMINHO_ICONE_FINAL}
+X-GNOME-Autostart-Delay=5
+"""
+        if not arquivo_desktop.exists():
+            try:
+                arquivo_desktop.write_text(conteudo_autostart, encoding="utf-8")
+                self.label_aviso_daemon.setText("⚠️ Daemon adicionado à inicialização. Reinicie para rodar em segundo plano.")
+                self.label_aviso_daemon.setStyleSheet("padding: 12px; background-color: #313244; border-radius: 10px; border-left: 4px solid #FAB387;")
+            except Exception as e:
+                self.label_aviso_daemon.setText(f"Erro ao criar autostart: {e}")
+        else:
+            self.label_aviso_daemon.setText("ℹ️ O Blaster Daemon já está configurado para iniciar com o sistema.")
+            self.label_aviso_daemon.setStyleSheet("padding: 12px; background-color: #313244; border-radius: 10px; border-left: 4px solid #89B4FA;")
+
+    def ler_configuracoes(self) -> Dict[str, Any]:
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        if ARQUIVO_CONFIG.exists():
+            try:
+                dados = json.loads(ARQUIVO_CONFIG.read_text(encoding="utf-8"))
+                # Migração: versões antigas guardavam os atalhos na chave "macros".
+                # O arquivo só é regravado no próximo salvamento; o daemon aceita as duas chaves.
+                if "macros" in dados:
+                    antigos = dados.pop("macros")
+                    dados.setdefault("atalhos", antigos)
+                return dados
+            except json.JSONDecodeError:
+                pass
+        return {"gamepad_path": None, "atalhos": []}
+
+    def salvar_configuracoes(self, dados: Dict[str, Any]) -> None:
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        ARQUIVO_CONFIG.write_text(json.dumps(dados, indent=4, ensure_ascii=False), encoding="utf-8")
+
+    def formato_combo(self, combo: List[str]) -> str:
+        return " + ".join(combo) if combo else "—"
+
+    def carregar_atalhos_na_lista_visual(self) -> None:
+        self.lista_visual_atalhos.clear()
+        atalhos = self.ler_configuracoes().get("atalhos", [])
+        filtro = self.input_busca.text().strip().lower()
+
+        for idx, atalho in enumerate(atalhos):
+            nome = atalho.get("nome", "Sem nome")
+            combo = atalho.get("combo", [])
+            comando = atalho.get("comando", "")
+
+            if filtro and filtro not in f"{nome} {comando} {' '.join(combo)}".lower():
+                continue
+
+            item = QListWidgetItem()
+            item.setData(Qt.ItemDataRole.UserRole, idx)
+            item.setText(f"{nome} ({atalho.get('cooldown', 0.4):.2f}s)\n➔ {self.formato_combo(combo)}")
+            item.setToolTip(f"Comando: {comando}")
+            self.lista_visual_atalhos.addItem(item)
+
+    def aplicar_filtro_lista(self) -> None:
+        self.carregar_atalhos_na_lista_visual()
+
+    def ao_clicar_para_editar(self, item: QListWidgetItem) -> None:
+        idx = item.data(Qt.ItemDataRole.UserRole)
+        atalhos = self.ler_configuracoes().get("atalhos", [])
+
+        if 0 <= idx < len(atalhos):
+            atalho = atalhos[idx]
+            self.atalho_editando_index = idx
+            self.input_nome.setText(atalho.get("nome", ""))
+            self.input_comando.setText(atalho.get("comando", ""))
+            self.input_cooldown.setValue(atalho.get("cooldown", 0.4))
+            self.combo_atual = list(atalho.get("combo", []))
+            self.label_combo_visual.setText(f"Combo carregado: {self.formato_combo(self.combo_atual)}")
+
+            self.botao_salvar.setText("Atualizar atalho")
+            self.botao_salvar.setStyleSheet("background-color: #FAB387; color: #11111B; font-weight: bold;")
+            self.botao_limpar_selecao.setVisible(True)
+
+    def resetar_modo_criacao(self) -> None:
+        self.input_nome.clear()
+        self.input_comando.clear()
+        self.input_cooldown.setValue(0.40)
+        self.combo_atual.clear()
+        self.atalho_editando_index = None
+        self.gravando = False
+        self.label_combo_visual.setText("Combo atual: (clique em 'Gravar combo')")
+        self.lista_visual_atalhos.clearSelection()
+
+        self.botao_salvar.setText("Salvar atalho")
+        self.botao_salvar.setStyleSheet("background-color: #89B4FA; color: #11111B; font-weight: bold;")
+        self.botao_limpar_selecao.setVisible(False)
+        self.botao_gravar.setText("Gravar combo")
+        self.botao_gravar.setStyleSheet("background-color: #A6E3A1; color: #11111B; font-weight: bold;")
+
+    def injetar_comando_comunidade(self) -> None:
+        linha_selecionada = self.tabela_comunidade.currentRow()
+        if linha_selecionada < 0:
+            QMessageBox.warning(self, "Aviso", "Por favor, selecione uma linha da tabela primeiro!")
+            return
+
+        comando = self.tabela_comunidade.item(linha_selecionada, 0).text()
+        descricao = self.tabela_comunidade.item(linha_selecionada, 1).text()
+
+        self.abas.setCurrentIndex(0)
+        self.resetar_modo_criacao()
+
+        if comando == "blaster://toggle_catraca":
+            self.input_nome.setText("Trava Geral (Catraca)")
+        else:
+            nome_sugerido = descricao[:25] + ("..." if len(descricao) > 25 else "")
+            self.input_nome.setText(nome_sugerido)
+
+        self.input_comando.setText(comando)
+
+    def ao_salvar_atalho(self) -> None:
+        nome = self.input_nome.text().strip()
+        comando = self.input_comando.text().strip()
+
+        if not nome or not self.combo_atual or not comando:
+            QMessageBox.warning(self, "Aviso", "Preencha todos os campos antes de salvar.")
+            return
+
+        dados = self.ler_configuracoes()
+        novo_atalho = {
+            "nome": nome,
+            "combo": self.combo_atual,
+            "comando": comando,
+            "cooldown": round(self.input_cooldown.value(), 2)
+        }
+
+        if self.atalho_editando_index is not None:
+            dados["atalhos"][self.atalho_editando_index] = novo_atalho
+        else:
+            dados.setdefault("atalhos", []).append(novo_atalho)
+
+        if hasattr(self, "thread_gamepad") and self.thread_gamepad.device_path:
+            dados["gamepad_path"] = self.thread_gamepad.device_path
+
+        self.salvar_configuracoes(dados)
+        self.resetar_modo_criacao()
+        self.carregar_atalhos_na_lista_visual()
+
+    def ao_deletar_atalho(self) -> None:
+        item = self.lista_visual_atalhos.currentItem()
+        if not item:
+            return
+
+        idx = item.data(Qt.ItemDataRole.UserRole)
+        dados = self.ler_configuracoes()
+
+        if 0 <= idx < len(dados.get("atalhos", [])):
+            res = QMessageBox.question(
+                self, "Confirmar", "Deletar este atalho?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            if res == QMessageBox.StandardButton.Yes:
+                self.resetar_modo_criacao()
+                dados["atalhos"].pop(idx)
+                self.salvar_configuracoes(dados)
+                self.carregar_atalhos_na_lista_visual()
+
+    def iniciar_thread(self) -> None:
+        self.thread_gamepad = GamepadListener()
+        self.thread_gamepad.botao_pressionado.connect(self.receber_input_controle)
+        self.thread_gamepad.status_conexao.connect(self.atualizar_status_conexao)
+        self.thread_gamepad.start()
+
+    def iniciar_thread_log(self) -> None:
+        self.thread_log = DaemonLogTailer(ARQUIVO_LOG)
+        self.thread_log.nova_linha.connect(self.ao_receber_linha_log)
+        self.thread_log.status_daemon.connect(self.ao_atualizar_status_daemon)
+        self.thread_log.start()
+
+    def ao_atualizar_status_daemon(self, ativo: bool) -> None:
+        if ativo:
+            self.label_status_daemon.setText("● Daemon rodando em segundo plano")
+            self.label_status_daemon.setObjectName("status_ok")
+        else:
+            self.label_status_daemon.setText("● Daemon parado (nenhum atalho será executado)")
+            self.label_status_daemon.setObjectName("status_bad")
+        self.label_status_daemon.style().unpolish(self.label_status_daemon)
+        self.label_status_daemon.style().polish(self.label_status_daemon)
+
+    def ao_receber_linha_log(self, linha: str) -> None:
+        cor = "#CDD6F4"
+        if "[WARNING]" in linha:
+            cor = "#FAB387"
+        elif "[ERROR]" in linha or "[CRITICAL]" in linha:
+            cor = "#F38BA8"
+        # "Executando macro" é a mensagem das versões antigas do daemon (ainda presente em logs antigos)
+        elif "Executando atalho" in linha or "Executando macro" in linha:
+            cor = "#A6E3A1"
+        elif "Conectado com sucesso" in linha:
+            cor = "#89B4FA"
+
+        linha_segura = linha.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        self.texto_log.append(f'<span style="color:{cor};">{linha_segura}</span>')
+        self._aparar_historico_log()
+
+        barra = self.texto_log.verticalScrollBar()
+        barra.setValue(barra.maximum())
+
+    def _aparar_historico_log(self, limite: int = 1000) -> None:
+        """Mantém só as últimas `limite` linhas na tela, pra não crescer pra sempre em sessões longas."""
+        doc = self.texto_log.document()
+        excesso = doc.blockCount() - limite
+        if excesso <= 0:
+            return
+        cursor = QTextCursor(doc)
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        for _ in range(excesso):
+            cursor.select(QTextCursor.SelectionType.BlockUnderCursor)
+            cursor.removeSelectedText()
+            cursor.deleteChar()
+
+    def abrir_arquivo_log(self) -> None:
+        try:
+            subprocess.Popen(["xdg-open", str(ARQUIVO_LOG)])
+        except Exception:
+            QMessageBox.information(self, "Arquivo de log", f"O log está em:\n{ARQUIVO_LOG}")
+
+    def atualizar_lista_controles(self) -> None:
+        self.combo_controles.blockSignals(True)
+        self.combo_controles.clear()
+        self.combo_controles.addItem("Selecione um dispositivo...", None)
+
+        controles_adicionados = set()
+
+        # FIX 1: Varre primeiro os caminhos persistentes estáveis por ID do udev
+        caminhos_estaveis = Path("/dev/input/by-id")
+        if caminhos_estaveis.exists():
+            for p in caminhos_estaveis.iterdir():
+                try:
+                    dev = InputDevice(str(p))
+                    caps = dev.capabilities().get(ecodes.EV_KEY, [])
+                    if ecodes.BTN_GAMEPAD in caps or "gamepad" in dev.name.lower() or "controller" in dev.name.lower():
+                        self.combo_controles.addItem(f"✨ {dev.name} [by-id]", str(p))
+                        controles_adicionados.add(dev.name)
+                except Exception:
+                    continue
+
+        # Fallback tradicional para arquivos eventX comuns do kernel
+        for path in list_devices():
+            try:
+                dev = InputDevice(path)
+                if dev.name not in controles_adicionados:
+                    caps = dev.capabilities().get(ecodes.EV_KEY, [])
+                    if ecodes.BTN_GAMEPAD in caps or "gamepad" in dev.name.lower() or "controller" in dev.name.lower():
+                        self.combo_controles.addItem(f"🎮 {dev.name} ({path})", path)
+            except Exception:
+                pass
+
+        self.combo_controles.blockSignals(False)
+
+    def carregar_dispositivo_salvo(self) -> None:
+        """ FIX 2: Busca a configuração salva e injeta de volta na UI para não ter que pegar no tranco """
+        dados = self.ler_configuracoes()
+        path_salvo = dados.get("gamepad_path")
+        if path_salvo:
+            idx = self.combo_controles.findData(path_salvo)
+            if idx != -1:
+                self.combo_controles.setCurrentIndex(idx)
+
+    def ao_selecionar_controle(self, index: int) -> None:
+        path = self.combo_controles.itemData(index)
+        if hasattr(self, "thread_gamepad"):
+            self.thread_gamepad.alterar_dispositivo(path)
+
+        # FIX 3: Salva dinamicamente a alteração da combo box direto no JSON ao mudar de controle
+        if path:
+            dados = self.ler_configuracoes()
+            dados["gamepad_path"] = path
+            self.salvar_configuracoes(dados)
+
+    def atualizar_status_conexao(self, texto: str) -> None:
+        self.label_status.setText(f"Status: {texto}")
+        self.label_status.setObjectName("status_ok" if "Escutando" in texto else "status_bad")
+        self.label_status.style().unpolish(self.label_status)
+        self.label_status.style().polish(self.label_status)
+
+    def alternar_gravacao(self) -> None:
+        self.gravando = not self.gravando
+        if self.gravando:
+            self.combo_atual.clear()
+            self.label_combo_visual.setText("Combo: [gravando...]")
+            self.botao_gravar.setText("Parar gravação")
+            self.botao_gravar.setStyleSheet("background-color: #F38BA8; color: #11111B; font-weight: bold;")
+        else:
+            self.botao_gravar.setText("Gravar combo")
+            self.botao_gravar.setStyleSheet("background-color: #A6E3A1; color: #11111B; font-weight: bold;")
+            self.label_combo_visual.setText(
+                f"Combo: {self.formato_combo(self.combo_atual)}" if self.combo_atual else "Combo atual: vazio"
+            )
+
+    def receber_input_controle(self, nome_botao: str) -> None:
+        if self.gravando and nome_botao not in self.combo_atual:
+            self.combo_atual.append(nome_botao)
+            self.label_combo_visual.setText(f"Combo: {self.formato_combo(self.combo_atual)}")
+
+    def closeEvent(self, event) -> None:
+        if hasattr(self, "thread_gamepad"):
+            self.thread_gamepad.rodando = False
+            self.thread_gamepad.wait(1500)
+        if hasattr(self, "thread_log"):
+            self.thread_log.rodando = False
+            self.thread_log.wait(1500)
+        event.accept()
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("blaster")
+    app.setStyleSheet(ESTILO_DARK)
+
+    if CAMINHO_ICONE_FINAL.exists():
+        app.setWindowIcon(QIcon(str(CAMINHO_ICONE_FINAL)))
+
+    janela = BlasterApp()
+    janela.show()
+    sys.exit(app.exec())
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+//daemon.py\\
+
+# daemon.py
+
+import time
+import json
+import os
+import sys
+import subprocess
+import select
+import logging
+import socket
+
+def garantir_instancia_unica():
+    try:
+        global _lock_socket
+        # Cria um socket "invisível" que só existe na memória do Linux (\0)
+        _lock_socket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        _lock_socket.bind('\0blaster_daemon_lock')
+    except socket.error:
+        print("Outra instância do Blaster Daemon já está rodando. Encerrando esta.")
+        sys.exit(0)
+
+from pathlib import Path
+from evdev import InputDevice, list_devices, ecodes
+
+# Configuração de Paths usando pathlib
+CONFIG_DIR = Path.home() / ".config" / "blaster"
+CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+
+ARQUIVO_CONFIG = CONFIG_DIR / "blaster_config.json"
+ARQUIVO_LAST_DEVICE = CONFIG_DIR / ".last_device_name"
+ARQUIVO_LOG = CONFIG_DIR / "daemon.log"
+
+# Setup de Logging Duplo
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+
+if not logger.handlers:
+    file_handler = logging.FileHandler(str(ARQUIVO_LOG), encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+
+    console_handler = logging.StreamHandler(sys.stderr)
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+
+_ABS_GAS   = getattr(ecodes, "ABS_GAS",   -1)
+_ABS_BRAKE = getattr(ecodes, "ABS_BRAKE", -1)
+
+def e_um_gamepad(dev: InputDevice) -> bool:
+    try:
+        caps = dev.capabilities()
+        
+        # 1. FILTRO CRUCIAL PARA RECEPTORES 2.4GHz:
+        # Interfaces fantasmas de mouse/teclado do dongle NÃO possuem eixos absolutos (EV_ABS).
+        # Controles reais PRECISAM de EV_ABS para os analógicos ou D-Pad (Hat).
+        if ecodes.EV_ABS not in caps:
+            return False
+
+        # 2. Se passou no teste dos eixos, valida se possui botões típicos de joystick
+        caps_chaves = caps.get(ecodes.EV_KEY, [])
+        botoes_controle = {
+            ecodes.BTN_GAMEPAD, ecodes.BTN_SOUTH, ecodes.BTN_A,
+            ecodes.BTN_1, ecodes.BTN_TRIGGER, ecodes.BTN_MODE
+        }
+        if any(btn in caps_chaves for btn in botoes_controle):
+            return True
+        
+        # Fallback por nome apenas se já tiver garantido a presença de eixos analógicos (EV_ABS)
+        if "gamepad" in dev.name.lower() or "controller" in dev.name.lower() or "joystick" in dev.name.lower():
+            return True
+    except Exception:
+        pass
+    return False
+
+def obter_ambiente_grafico_blindado() -> dict:
+    env = os.environ.copy()
+
+    # Lista de variáveis essenciais para interfaces gráficas (Wayland e X11)
+    vars_vitais = ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"]
+
+    # Verifica quais delas estão faltando no ambiente atual do daemon
+    faltando = [v for v in vars_vitais if v not in env]
+
+    # Se faltar QUALQUER UMA delas, busca no systemd
+    if faltando:
+        try:
+            resultado = subprocess.check_output(["systemctl", "--user", "show-environment"], text=True)
+            for linha in resultado.splitlines():
+                if "=" in linha:
+                    chave, valor = linha.split("=", 1)
+                    # Adiciona apenas as que estavam faltando
+                    if chave in faltando:
+                        env[chave] = valor
+        except Exception as e:
+            logger.error(f"Erro ao recuperar variáveis do systemd: {e}")
+
+    return env
+
+def ler_configuracoes() -> dict:
+    if ARQUIVO_CONFIG.exists():
+        try:
+            return json.loads(ARQUIVO_CONFIG.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            logger.error(f"Erro ao decodificar JSON: {e}")
+    return {}
+
+def obter_atalhos(config: dict) -> list:
+    # "macros" é a chave usada pelas versões antigas; mantida só por compatibilidade
+    return config.get("atalhos") or config.get("macros", [])
+
+def resolver_caminho_real(path_salvo: str) -> str:
+    if path_salvo and os.path.exists(path_salvo):
+        if os.path.islink(path_salvo):
+            return os.path.realpath(path_salvo)
+        return path_salvo
+    return ""
+
+def encontrar_path_por_nome(nome_alvo: str):
+    if not nome_alvo:
+        return None
+
+    # 1. Varre links de udev persistentes primeiro para evitar conflitos de barramento
+    pastas_estaveis = [Path("/dev/input/by-id"), Path("/dev/input/by-path")]
+    for pasta in pastas_estaveis:
+        if pasta.exists():
+            for p in pasta.iterdir():
+                try:
+                    dev = InputDevice(str(p))
+                    if dev.name == nome_alvo and e_um_gamepad(dev):
+                        return str(p)
+                except OSError:
+                    continue
+
+    # 2. Fallback de varredura clássica
+    for path in list_devices():
+        try:
+            dev = InputDevice(path)
+            if dev.name == nome_alvo and e_um_gamepad(dev):
+                return path
+        except OSError:
+            continue
+    return None
+
+def motor_principal():
+    logger.info("Blaster Daemon iniciado com monitoramento duplo de saída.")
+
+    ultimo_mtime_config = 0.0
+    config = {}
+    catraca_bloqueada = False
+    avisou_espera = False
+    primeira_conexao = True  # 1. NOVA VARIÁVEL DE CONTROLE
+
+    while True:  # LOOP EXTERNO: ESTADO PERMANENTE DE RECONEXÃO AGRESSIVA
+        try:
+            try:
+                mtime_atual = ARQUIVO_CONFIG.stat().st_mtime
+            except FileNotFoundError:
+                mtime_atual = 0.0
+
+            if mtime_atual != ultimo_mtime_config:
+                config = ler_configuracoes()
+                ultimo_mtime_config = mtime_atual
+
+            atalhos = obter_atalhos(config)
+            device_path_salvo = config.get("gamepad_path")
+
+            if not atalhos:
+                time.sleep(5)
+                continue
+
+            path_alvo = ""
+
+            # Passo 1: Tenta abrir o path salvo nas configurações
+            if device_path_salvo:
+                path_real = resolver_caminho_real(device_path_salvo)
+                if path_real:
+                    try:
+                        dev_teste = InputDevice(path_real)
+                        if e_um_gamepad(dev_teste):
+                            path_alvo = device_path_salvo
+                            ARQUIVO_LAST_DEVICE.write_text(dev_teste.name, encoding="utf-8")
+                    except OSError:
+                        pass
+
+            # Passo 2: Se o path fixo falhar, tenta relocalizar pelo histórico do nome do controle
+            if not path_alvo and ARQUIVO_LAST_DEVICE.exists():
+                nome_controle = ARQUIVO_LAST_DEVICE.read_text(encoding="utf-8").strip()
+                path_alvo = encontrar_path_por_nome(nome_controle)
+
+            if not path_alvo:
+                if not avisou_espera:
+                    logger.warning("Nenhum controle mapeado ou encontrado no histórico recente. Aguardando conexão física...")
+                    avisou_espera = True
+                time.sleep(4)
+                continue
+
+            avisou_espera = False
+
+            # --- 2. NOVO: BLOCO DE PROTEÇÃO CONTRA O SILÊNCIO DO WAYLAND NO BOOT ---
+            if primeira_conexao:
+                primeira_conexao = False
+                # Se não houver um terminal interativo anexado, veio do autostart do sistema
+                if not sys.stdin.isatty():
+                    logger.info("Autostart detectado. Aguardando 10s para o Gnome Wayland estabilizar o seat...")
+                    time.sleep(10)
+                    continue  # Reinicia o loop para pegar o canal limpo pós-estabilização
+            # -----------------------------------------------------------------------
+
+            path_operacional = resolver_caminho_real(path_alvo)
+            dev = InputDevice(path_operacional)
+            logger.info(f"Conectado com sucesso a: {dev.name} via {path_alvo}")
+
+            botoes_pressionados = set()
+            ultimo_disparo = {}
+            proxima_checagem_watchdog = time.time() + 3.0
+
+            while True:  # LOOP INTERNO: LEITURA DE EVENTOS ATIVOS DO HARDWARE
+                agora = time.time()
+
+                # WATCHDOG ATIVO: Força a validação física caso o socket evdev silencie sem disparar erro
+                if agora > proxima_checagem_watchdog:
+                    try:
+                        # 1. Checa se o caminho ainda existe fisicamente (como você já fazia)
+                        if not os.path.exists(path_operacional):
+                            logger.warning("Watchdog detectou que o arquivo do dispositivo sumiu fisicamente do Linux.")
+                            break 
+        
+                        # 2. NOVO: Validação ativa no hardware via ioctl
+                        # Tenta ler as teclas ativas. Se o logind/Wayland revogou o acesso 
+                        # ou o controle dormiu, isso gera um OSError instantâneo.
+                        _ = dev.active_keys()
+        
+                    except OSError:
+                        logger.warning("FD revogado pelo compositor Wayland ou controle adormecido. Reiniciando barramento...")
+                        break # Quebra o loop interno para re-mapear o controle de forma limpa
+
+                    proxima_checagem_watchdog = agora + 3.0
+
+                r, _, _ = select.select([dev], [], [], 0.02)
+
+                try:
+                    mtime_verificacao = ARQUIVO_CONFIG.stat().st_mtime
+                    if mtime_verificacao != ultimo_mtime_config:
+                        logger.info("Configuração atualizada detectada. Recarregando atalhos.")
+                        config = ler_configuracoes()
+                        atalhos = obter_atalhos(config)
+                        ultimo_mtime_config = mtime_verificacao
+                        if config.get("gamepad_path") != path_alvo:
+                            logger.info("Nova alteração de hardware feita na UI. Mudando escuta...")
+                            break
+                except FileNotFoundError:
+                    pass
+
+                if r:
+                    for event in dev.read():
+                        if event.type == ecodes.EV_SYN and event.code == ecodes.SYN_DROPPED:
+                            logger.warning("Estouro de buffer detectado (SYN_DROPPED). Limpando chaves fantasmas.")
+                            botoes_pressionados.clear()
+                            continue
+
+                        mudou_estado = False
+
+                        if event.type == ecodes.EV_KEY:
+                            nome_botao = ecodes.keys.get(event.code, f"KEY_{event.code}")
+                            if isinstance(nome_botao, list): nome_botao = nome_botao[0]
+                            nome_botao = str(nome_botao)
+
+                            if event.value == 1:
+                                botoes_pressionados.add(nome_botao)
+                                mudou_estado = True
+                            elif event.value == 0:
+                                botoes_pressionados.discard(nome_botao)
+                                mudou_estado = True
+
+                        elif event.type == ecodes.EV_ABS:
+                            if event.code == ecodes.ABS_HAT0X:
+                                botoes_pressionados.difference_update({"DPAD_LEFT", "DPAD_RIGHT"})
+                                if event.value == 1: botoes_pressionados.add("DPAD_RIGHT")
+                                elif event.value == -1: botoes_pressionados.add("DPAD_LEFT")
+                                mudou_estado = True
+                            elif event.code == ecodes.ABS_HAT0Y:
+                                botoes_pressionados.difference_update({"DPAD_UP", "DPAD_DOWN"})
+                                if event.value == 1: botoes_pressionados.add("DPAD_DOWN")
+                                elif event.value == -1: botoes_pressionados.add("DPAD_UP")
+                                mudou_estado = True
+                            elif event.code in (ecodes.ABS_Z, _ABS_GAS):
+                                if event.value > 150: botoes_pressionados.add("GATILHO_ESQUERDO")
+                                else: botoes_pressionados.discard("GATILHO_ESQUERDO")
+                                mudou_estado = True
+                            elif event.code in (ecodes.ABS_RZ, _ABS_BRAKE):
+                                if event.value > 150: botoes_pressionados.add("GATILHO_DIREITO")
+                                else: botoes_pressionados.discard("GATILHO_DIREITO")
+                                mudou_estado = True
+
+                        if mudou_estado and botoes_pressionados:
+                            for atalho in atalhos:
+                                combo = set(atalho["combo"])
+                                if not combo.issubset(botoes_pressionados):
+                                    continue
+
+                                comando = atalho["comando"]
+                                cooldown = atalho.get("cooldown", 0.4)
+
+                                if agora - ultimo_disparo.get(comando, 0) <= cooldown:
+                                    continue
+
+                                env_blindado = obter_ambiente_grafico_blindado()
+
+                                if comando == "blaster://toggle_catraca":
+                                    catraca_bloqueada = not catraca_bloqueada
+                                    msg = "Atalhos CONGELADOS 🔒" if catraca_bloqueada else "Atalhos ATIVADOS 🔓"
+                                    logger.info(f"Catraca acionada: {msg}")
+                                    subprocess.Popen(
+                                        ["notify-send", "-a", "Blaster", "Blaster - Catraca", msg],
+                                        env=env_blindado
+                                    )
+                                    ultimo_disparo[comando] = agora
+                                    break
+
+                                if catraca_bloqueada:
+                                    continue
+
+                                logger.info(f"Executando atalho: '{comando}'")
+                                subprocess.Popen(
+                                    comando, shell=True,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    env=env_blindado
+                                )
+                                ultimo_disparo[comando] = agora
+
+        except (OSError, FileNotFoundError, Exception) as e:
+            logger.warning(f"Controle desconectado da sessão de monitoramento: {e}. Reiniciando barramento em 2s...")
+            time.sleep(2)
+
+if __name__ == "__main__":
+    garantir_instancia_unica()
+    try:
+        motor_principal()
+    except KeyboardInterrupt:
+        logger.info("Daemon encerrado manualmente.")

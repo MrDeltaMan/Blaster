@@ -3,20 +3,20 @@
 
 <svg
    version="1.1"
-   id="svg48"
+   id="svg76"
    width="16"
    height="16"
    viewBox="0 0 16 16"
-   sodipodi:docname="blaster.png"
+   sodipodi:docname="icon.png"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <defs
-     id="defs52" />
+     id="defs80" />
   <sodipodi:namedview
-     id="namedview50"
+     id="namedview78"
      pagecolor="#ffffff"
      bordercolor="#000000"
      borderopacity="0.25"
@@ -28,19 +28,19 @@
   <g
      inkscape:groupmode="layer"
      inkscape:label="Image"
-     id="g54">
+     id="g82">
     <image
        width="16"
        height="16"
        preserveAspectRatio="none"
        style="image-rendering:optimizeSpeed"
-       xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABB0lEQVQ4jWNgoCawM3X7b2fq9p8U
-eRZkyQhzNRgXqyHI8odO72JkYGBgYIRpVlGQhys0EWfH6oIzL3/C2XcePGQ4dHoXIwu6opliOxgY
-/jMwpL/yYGBgYGCYu2oWhkHJYWlwNhO65NsLcgxvL8jB+fZm7nAaxkYGcBfo1kFsCkuCKApug0pV
-Qbx28NROuEHI3oUbsO/EcwYGBga4ZO9DLgYGBgYGF4ZPKC45eGonihfgBnyclcDAwMDAsO6UAwMD
-AwODs9kBiATUQGRbsXoBrmDXORQ+LBCxBSaKATDgXPMJaoAgitORAdYwQJe88+AhTk14XQDTCEtp
-CABJwrgMIpgPSFVHPwAAAFZVlvPqxNEAAAAASUVORK5CYII=
+       xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABCElEQVQ4jWNgwAPsTN3+45MnChAy
+hAWX4kOndzESI8eITQExAGYIC0wzf9oCUvQz2DEk/D90ehcjwgunzpFkAAwwIdu+abonftVmRnAm
+f9oCBjtTt/9MyLZ7+lXhNGT2tXaG3+snMlwM34/iYiZkRds3tTF4+lXBXYNsWAK/DcPm/LsMWn0o
+EcfAaGfq9p/fII+BgYGB4ffTwwys0rZwNgMDA5yPLs/AwMDw8cIk1HQAE2RgYGDgEjVEMejb6/MQ
+cTRDWZBN/vb6PAMsQD/OSkAxGFmcX9oWbjDcBTAB5OiEJRY7U7f/yOJwtQwMDCyHTu9itDNl+A/T
+YMeAYCMbhCyOrB49COgPAPjceT1cPDwGAAAAAElFTkSuQmCC
 "
-       id="image56" />
+       id="image84" />
   </g>
 </svg>
