@@ -2,7 +2,7 @@
   <img src="galeria/blaster.svg" width="128">
 </p>
 
-<h1 align="center">Blaster</h1>
+<h1 align="center">Blaster - Beta 0.4</h1>
 <p align="center"><b>O gerenciador de combos de controle de videogame para Linux</b></p>
 
 ![Print do Blaster](galeria/screenshot.png)
