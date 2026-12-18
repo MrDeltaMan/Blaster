@@ -935,6 +935,7 @@ X-GNOME-Autostart-Delay=5
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setApplicationName("blaster")
     app.setDesktopFileName("blaster")
     app.setStyleSheet(ESTILO_DARK)
 
